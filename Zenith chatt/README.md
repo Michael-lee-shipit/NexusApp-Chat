@@ -1,6 +1,6 @@
 # NexusApp
 
-NexusApp is a browser-based chat application with a static HTML/CSS/JavaScript frontend and a Python FastAPI backend. It uses SQLite for local data storage and WebSockets for live chat updates.
+NexusApp is a browser-based chat application with a React/Vite frontend and a Python FastAPI backend. It uses SQLite for local data storage and WebSockets for live chat updates.
 
 ## Features
 
@@ -22,21 +22,20 @@ NexusApp/
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
-│   ├── app.js
-│   └── templates/
-│       ├── index.html
-│       ├── login.html
-│       ├── register.html
-│       ├── settings.html
-│       └── style.css
+│   ├── src/
+│   │   ├── components/
+│   │   └── services/
+│   ├── templates/ (existing screens and styles)
+│   └── package.json
 └── chat_app.db
 ```
 
 ## Requirements
 
 - Python 3.10 or newer.
+- Node.js 18 or newer and npm.
 - A modern web browser.
-- A static web server for the frontend, such as the VS Code Live Server extension. The frontend does not have a separate package-manager build step.
+- The frontend is built with React and Vite.
 
 ## Run locally on Windows
 
@@ -65,9 +64,17 @@ Open PowerShell in the project root (the directory containing `backend` and `fro
 
    Keep this terminal open while using the app. The API documentation is available at <http://127.0.0.1:8000/docs>.
 
-4. Serve `frontend` as static files. For example, open `frontend\templates\login.html` with Live Server. The default API configuration expects the backend at `http://127.0.0.1:8000` when the frontend is served locally on another port.
+4. In a second terminal, install frontend dependencies and start Vite:
 
-5. Create an account or sign in through the page opened by the frontend server.
+   ```powershell
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+   Vite proxies API, OAuth, WebSocket, and health requests to `http://127.0.0.1:8000`. Set `VITE_API_PROXY_TARGET` in `frontend\.env.local` to use a different backend address. For a direct API base URL, set `VITE_API_BASE_URL`.
+
+5. Open the Vite URL (normally <http://localhost:5173>) and create an account or sign in.
 
 The database uses SQLite and is created or updated by the backend at startup. Run the backend from the project root so its default database URL resolves to the project-root `chat_app.db`.
 
@@ -87,13 +94,11 @@ For a deployed HTTPS environment, set `COOKIE_HTTPS_ONLY=true` and update `FRONT
 
 ## Render deployment
 
-The repository-root `Procfile` changes into the application root and starts the FastAPI application from `backend/main.py` using:
+FastAPI serves `frontend\dist` (including the SPA fallback) when that directory exists. The repository-root `render.yaml` builds the frontend and installs backend requirements before starting FastAPI. The existing repository-root `Procfile` continues to use the same backend command:
 
 ```text
 cd "Zenith chatt" && uvicorn backend.main:app --host 0.0.0.0 --port $PORT
 ```
-
-Starting in the application root makes the `backend` package importable and keeps SQLite's default `chat_app.db` path aligned with the app's database file.
 
 ## Troubleshooting
 
@@ -101,3 +106,4 @@ Starting in the application root makes the `backend` package importable and keep
 - **The frontend is served on a different machine or port:** Configure the frontend's `window.NEXUS_API_URL` to point to the API and add the frontend origin to the backend's `FRONTEND_ORIGINS` setting. The previous `window.ZENITH_API_URL` name remains supported for existing deployments.
 - **OAuth sign-in is unavailable:** Confirm the corresponding provider credentials and callback URL are set; OAuth providers without credentials are not enabled.
 - **The database appears in an unexpected location:** Start Uvicorn from the project root, since the default SQLite URL is relative to the current working directory.
+uvicorn backend.main:app --reload

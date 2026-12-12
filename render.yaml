@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: nexusapp
+    runtime: python
+    rootDir: Zenith chatt
+    buildCommand: npm --prefix frontend ci && npm --prefix frontend run build && pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT

@@ -7,7 +7,8 @@ import re
 import secrets
 from fastapi import FastAPI, Depends, HTTPException, status, WebSocket, WebSocketDisconnect, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, AliasChoices, field_validator, model_validator
 from dotenv import load_dotenv
 from sqlalchemy import func
@@ -53,6 +54,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -494,3 +499,19 @@ async def websocket_endpoint(websocket: WebSocket, room_id: int, user_id: int, d
             await manager.broadcast(room_id, payload)
     except WebSocketDisconnect:
         manager.disconnect(room_id, websocket)
+
+
+frontend_dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+if frontend_dist.is_dir():
+    app.mount(
+        "/assets",
+        StaticFiles(directory=frontend_dist / "assets"),
+        name="frontend-assets",
+    )
+
+    @app.get("/{frontend_path:path}", include_in_schema=False)
+    def serve_frontend(frontend_path: str):
+        requested_file = (frontend_dist / frontend_path).resolve()
+        if requested_file.is_relative_to(frontend_dist.resolve()) and requested_file.is_file():
+            return FileResponse(requested_file)
+        return FileResponse(frontend_dist / "index.html")

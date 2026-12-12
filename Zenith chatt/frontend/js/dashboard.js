@@ -28,19 +28,19 @@ if (appContainer) {
   const username = localStorage.getItem("username");
 
   if (!userId) {
-    window.location.href = "login.html";
+    window.location.href = "/login";
     return;
   }
 
   document.getElementById("logout-btn").addEventListener("click", () => {
     localStorage.clear();
-    window.location.href = "login.html";
+    window.location.href = "/login";
   });
 
   document
     .getElementById("settings-link-btn")
     .addEventListener("click", () => {
-      window.location.href = "settings.html";
+      window.location.href = "/settings";
     });
 
   const sidebarMenuButton = document.getElementById("sidebar-menu-btn");
@@ -124,7 +124,7 @@ if (appContainer) {
   });
 
   document.getElementById("my-profile-btn").addEventListener("click", () => {
-    window.location.href = "settings.html";
+    window.location.href = "/settings";
   });
 
   const darkModeToggle = document.getElementById("dark-mode-toggle");
@@ -978,7 +978,7 @@ async function joinRoom(roomId, roomName) {
 
   const userId = localStorage.getItem("user_id");
   if (!userId) {
-    window.location.href = "login.html";
+    window.location.href = "/login";
     return;
   }
 
