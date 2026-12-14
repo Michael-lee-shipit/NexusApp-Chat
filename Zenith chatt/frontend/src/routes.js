@@ -9,10 +9,10 @@ export function getScreenName(pathname, isAuthenticated) {
   if (path.endsWith("/login.html") || path.endsWith("/login")) return "login";
   if (
     path.endsWith("/index.html") ||
-    path.endsWith("/dashboard") ||
-    path === "/"
+    path.endsWith("/dashboard")
   ) {
-    return isAuthenticated ? "dashboard" : "login";
+    return "dashboard";
   }
+  if (path === "/") return isAuthenticated ? "dashboard" : "landing";
   return isAuthenticated ? "dashboard" : "login";
 }

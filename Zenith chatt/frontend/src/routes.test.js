@@ -23,7 +23,7 @@ test("supports both clean and legacy HTML routes", async (t) => {
 
 test("the root route respects the current authentication state", () => {
   assert.equal(getScreenName("/", true), "dashboard");
-  assert.equal(getScreenName("/", false), "login");
+  assert.equal(getScreenName("/", false), "landing");
 });
 
 test("unknown routes fall back to the authenticated screen", () => {

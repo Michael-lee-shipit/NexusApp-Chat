@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import DashboardPage from "./components/DashboardPage.jsx";
+import LandingPage from "./components/LandingPage.jsx";
 import LoginPage from "./components/LoginPage.jsx";
 import RegisterPage from "./components/RegisterPage.jsx";
 import SettingsPage from "./components/SettingsPage.jsx";
@@ -11,6 +12,7 @@ import "./antigravity.css";
 
 const screens = {
   dashboard: { bodyClass: "", component: DashboardPage },
+  landing: { bodyClass: "landing-body", component: LandingPage },
   login: {
     bodyClass: "auth-body register-body login-body",
     component: LoginPage,
